@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import {
@@ -20,6 +21,8 @@ export default function ColorPicker({
   setColor: (background: string) => void;
   className?: string;
 }) {
+  const customInputRef = useRef<HTMLInputElement>(null);
+
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -46,7 +49,15 @@ export default function ColorPicker({
           </div>
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-64">
+      <PopoverContent
+        className="w-64"
+        // Start in the custom field, ready to type over, instead of on the first swatch.
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          customInputRef.current?.focus();
+          customInputRef.current?.select();
+        }}
+      >
         <div className="mt-0 mb-4 flex w-full flex-wrap gap-1">
           {colors.map((s) => (
             <button
@@ -61,6 +72,7 @@ export default function ColorPicker({
         </div>
 
         <Input
+          ref={customInputRef}
           id="custom"
           value={color}
           className={cn("col-span-2 mt-4 h-8", GeistMono.className)}
