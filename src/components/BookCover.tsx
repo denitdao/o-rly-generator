@@ -3,16 +3,16 @@ import localFont from "next/font/local";
 import DraggableImage from "./DraggableImage";
 
 const garamondLight = localFont({
-  src: "./fonts/Garamond-Light.ttf",
+  src: "./fonts/Garamond-Light.woff2",
 });
 const garamondLightItalic = localFont({
-  src: "./fonts/Garamond-Light-Italic.ttf",
+  src: "./fonts/Garamond-Light-Italic.woff2",
 });
 const helveticaBold = localFont({
-  src: "./fonts/Helvetica-Bold.ttf",
+  src: "./fonts/Helvetica-Bold.woff2",
 });
 const helveticaNeueMedium = localFont({
-  src: "./fonts/Helvetica-Neue-Medium.otf",
+  src: "./fonts/Helvetica-Neue-Medium.woff2",
 });
 
 export interface BookCoverProps {
