@@ -9,7 +9,8 @@
   "scripts": {
     "build": "next build",
     "dev": "next dev",
-    "lint": "eslint .",
+    "lint": "oxlint",
+    "typecheck": "tsc --noEmit",
     "start": "next start"
   },
   "dependencies": {
@@ -43,14 +44,13 @@
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "eslint": "^10.16.0",
-    "eslint-config-next": "^16.5.1",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "postcss": "^8.5.34",
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.75.0"
+    "typescript": "^7.0.2"
   },
   "ct3aMetadata": {
     "initVersion": "7.37.0"

@@ -49,8 +49,10 @@ export default function ColorPicker({
       <PopoverContent className="w-64">
         <div className="mt-0 mb-4 flex w-full flex-wrap gap-1">
           {colors.map((s) => (
-            <div
+            <button
               key={s}
+              type="button"
+              aria-label={s}
               style={{ background: s }}
               className="h-6 w-6 cursor-pointer rounded-md hover:scale-105"
               onClick={() => setColor(s)}
