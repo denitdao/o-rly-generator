@@ -13,9 +13,6 @@ import ItemsSelect from "~/components/ItemsSelect";
 import { Button } from "~/components/ui/button";
 import ColorPicker from "~/components/ColorPicker";
 
-/** Animal shown on first load; index.tsx preloads it because it is the LCP image. */
-export const DEFAULT_ANIMAL_IMAGE = "69.webp";
-
 const CoverEditor = () => {
   // State variables
   const [topText, setTopText] = useState<string>(
@@ -28,7 +25,7 @@ const CoverEditor = () => {
     "top_left" | "top_right" | "bottom_left" | "bottom_right"
   >("bottom_right");
   const [color, setColor] = useState<string>("#0a79b5");
-  const [animalImage, setAnimalImage] = useState<string>(DEFAULT_ANIMAL_IMAGE);
+  const [animalImage, setAnimalImage] = useState<string>("69.webp");
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);

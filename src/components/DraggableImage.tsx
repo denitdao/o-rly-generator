@@ -85,6 +85,7 @@ const DraggableImage = ({
           height={imageDimensions.height}
           draggable={false}
           loading="eager"
+          fetchPriority="high"
           style={{
             width: "100%",
             height: "100%",
