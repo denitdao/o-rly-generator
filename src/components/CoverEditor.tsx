@@ -1,18 +1,31 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  ArrowDownLeft,
+  ArrowDownRight,
+  ArrowUpLeft,
+  ArrowUpRight,
+} from "lucide-react";
 import BookCover from "./BookCover";
+import AnimalRail, { type Animal } from "./AnimalRail";
+import OrlyFooter from "./OrlyFooter";
 import { Label } from "~/components/ui/label";
 import { Input } from "~/components/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
-import {
-  SquareArrowDownLeft,
-  SquareArrowDownRight,
-  SquareArrowUpLeft,
-  SquareArrowUpRight,
-} from "lucide-react";
-import ItemsSelect from "~/components/ItemsSelect";
 import { Button } from "~/components/ui/button";
-import ColorPicker from "~/components/ColorPicker";
+import { cn } from "~/lib/utils";
 
+type SubtitlePlacement =
+  "top_left" | "top_right" | "bottom_left" | "bottom_right";
+
+const COVER_WIDTH = 500;
+const COVER_HEIGHT = 700;
+
+const labelClass =
+  "mb-1.5 block font-mono text-xs font-normal text-muted-foreground";
+// 16px on phones so iOS Safari does not zoom in when a field is focused.
+const inputClass = "font-mono text-base lg:text-sm";
+
+/** The generator: header with Save, animal rail, cover canvas and an inspector with the text and color fields. */
 const CoverEditor = () => {
   // State variables
   const [topText, setTopText] = useState<string>(
@@ -21,14 +34,26 @@ const CoverEditor = () => {
   const [title, setTitle] = useState<string>("Winning Arguments");
   const [subtitle, setSubtitle] = useState<string>("Pocket Reference");
   const [author, setAuthor] = useState<string>("@denitdao");
-  const [subtitlePlacement, setSubtitlePlacement] = useState<
-    "top_left" | "top_right" | "bottom_left" | "bottom_right"
-  >("bottom_right");
+  const [subtitlePlacement, setSubtitlePlacement] =
+    useState<SubtitlePlacement>("bottom_right");
   const [color, setColor] = useState<string>("#0a79b5");
   const [animalImage, setAnimalImage] = useState<string>("69.webp");
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
+
+  // Phones are narrower than the 500px cover: scale it to fit the canvas box, which CSS already sizes.
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  useEffect(() => {
+    const box = canvasRef.current;
+    if (!box) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setScale(Math.min(1, entry.contentRect.width / COVER_WIDTH));
+    });
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
 
   // Fetch the export library once idle, so Save clones the cover right away instead of after a network wait.
   useEffect(() => {
@@ -42,7 +67,7 @@ const CoverEditor = () => {
   }, []);
 
   // List of animal images
-  const animalImages = [
+  const animalImages: Animal[] = [
     { label: "Bear", value: "1.webp" },
     { label: "Cat", value: "2.webp" },
     { label: "Wolf", value: "3.webp" },
@@ -68,13 +93,11 @@ const CoverEditor = () => {
     { label: "Dory", value: "23.webp" },
     { label: "Butterfly", value: "26.webp" },
     { label: "Death Head Moth", value: "27.webp" },
-
     { label: "Mushroom", value: "40.webp" },
     { label: "Orangutan", value: "41.webp" },
     { label: "Bornean Orangutan", value: "42.webp" },
     { label: "AI Something", value: "43.webp" },
     { label: "Goat", value: "69.webp" },
-    // TODO: Add more animals here
   ];
 
   // List of predefined colors
@@ -124,9 +147,14 @@ const CoverEditor = () => {
       import("html2canvas")
         .then(({ default: html2canvas }) =>
           html2canvas(element, {
-            width: 500,
-            height: 700,
+            width: COVER_WIDTH,
+            height: COVER_HEIGHT,
             scale: 2,
+            // Export at full size even when the cover is scaled down on a phone.
+            onclone: (doc) => {
+              const scaler = doc.getElementById("cover-scaler");
+              if (scaler) scaler.style.transform = "none";
+            },
           }),
         )
         .then((canvas) => {
@@ -146,150 +174,163 @@ const CoverEditor = () => {
     }
   };
 
+  const placements = [
+    { value: "bottom_left", label: "Bottom left", Icon: ArrowDownLeft },
+    { value: "bottom_right", label: "Bottom right", Icon: ArrowDownRight },
+    { value: "top_left", label: "Top left", Icon: ArrowUpLeft },
+    { value: "top_right", label: "Top right", Icon: ArrowUpRight },
+  ] as const;
+
+  const textFields = [
+    { id: "title", label: "Title", value: title, set: setTitle },
+    { id: "top-text", label: "Top text", value: topText, set: setTopText },
+    { id: "subtitle", label: "Subtitle", value: subtitle, set: setSubtitle },
+    { id: "author", label: "Author", value: author, set: setAuthor },
+  ];
+
   return (
-    <div className="flex flex-col md:flex-row md:space-x-4">
-      <div className="w-full font-mono md:w-1/2">
-        <h1 className="mb-8 font-sans text-3xl font-extrabold">
-          O&apos;RLY Book Cover Generator
-        </h1>
-        <div className="space-y-4">
-          <div>
-            <Label htmlFor="top-text">Top Text:</Label>
-            <Input
-              type="text"
-              id="top-text"
-              placeholder="Enter top text"
-              value={topText}
-              onChange={(e) => setTopText(e.target.value)}
-            />
+    <div className="flex min-h-dvh flex-col">
+      <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b bg-background px-4">
+        <span className="text-lg font-extrabold tracking-tight">
+          O RLY<span className="align-super text-xs text-sky-400">?</span>
+          <span className="ml-2 font-mono text-sm font-normal text-muted-foreground">
+            make
+          </span>
+        </span>
+        <div className="flex items-center gap-4 sm:gap-5">
+          <a
+            href="https://orlybooks.com"
+            className="flex items-center gap-1 font-mono text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <span className="hidden sm:inline">Browse covers</span>
+            <span className="sm:hidden">Covers</span>
+            <ArrowUpRight className="size-4" />
+          </a>
+          <Button
+            size="sm"
+            onClick={handleSave}
+            disabled={!title || isLoading}
+            className="font-mono"
+          >
+            {isLoading ? "Saving..." : "Save cover"}
+          </Button>
+        </div>
+      </header>
+
+      <main className="flex flex-1 flex-col lg:grid lg:h-[calc(100dvh-3.5rem)] lg:flex-none lg:grid-cols-[96px_minmax(0,1fr)_340px] lg:grid-rows-1">
+        <AnimalRail
+          animals={animalImages}
+          selected={animalImage}
+          uploadedImage={uploadedImage}
+          onSelect={(value) => {
+            setAnimalImage(value);
+            setUploadedImage(null);
+          }}
+          onUpload={handleImageUpload}
+          className="order-2 border-b lg:order-1 lg:border-r lg:border-b-0"
+        />
+
+        <div className="order-1 flex justify-center overflow-hidden p-4 lg:order-2 lg:items-center-safe lg:overflow-auto">
+          <div
+            ref={canvasRef}
+            className="aspect-[5/7] w-[min(500px,100%)] shrink-0 overflow-hidden"
+          >
+            <div
+              id="cover-scaler"
+              style={{
+                width: COVER_WIDTH,
+                transform: `scale(${scale})`,
+                transformOrigin: "top left",
+              }}
+            >
+              <BookCover
+                topText={topText}
+                title={title}
+                subtitle={subtitle}
+                author={author}
+                color={color}
+                animalImage={animalImage}
+                uploadedImage={uploadedImage}
+                subtitlePlacement={subtitlePlacement}
+                isGeneratingImage={isGeneratingImage}
+                scale={scale}
+              />
+            </div>
           </div>
+        </div>
+
+        <aside className="order-3 flex flex-col gap-4 p-4 lg:overflow-y-auto lg:border-l">
+          {textFields.map((field) => (
+            <div key={field.id}>
+              <Label htmlFor={field.id} className={labelClass}>
+                {field.label}
+              </Label>
+              <Input
+                type="text"
+                id={field.id}
+                value={field.value}
+                onChange={(e) => field.set(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+          ))}
           <div>
-            <Label htmlFor="title">Title:</Label>
-            <Input
-              type="text"
-              id="title"
-              placeholder="Enter book title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-            />
-          </div>
-          <div>
-            <Label htmlFor="subtitle">Subtitle:</Label>
-            <Input
-              type="text"
-              id="subtitle"
-              placeholder="Enter subtitle"
-              value={subtitle}
-              onChange={(e) => setSubtitle(e.target.value)}
-            />
-          </div>
-          <div>
-            <Label htmlFor="author">Author:</Label>
-            <Input
-              type="text"
-              id="author"
-              placeholder="Enter author name"
-              value={author}
-              onChange={(e) => setAuthor(e.target.value)}
-            />
-          </div>
-          <div>
-            <Label htmlFor="guide-text-placement">Subtitle Placement:</Label>
+            <Label htmlFor="subtitle-placement" className={labelClass}>
+              Subtitle position
+            </Label>
             <ToggleGroup
-              id="guide-text-placement"
-              size={"sm"}
+              id="subtitle-placement"
               type="single"
               value={subtitlePlacement}
-              onValueChange={(value) =>
-                setSubtitlePlacement(
-                  value as
-                    "top_left" | "top_right" | "bottom_left" | "bottom_right",
-                )
-              }
-              className="justify-start"
+              onValueChange={(value) => {
+                if (value) setSubtitlePlacement(value as SubtitlePlacement);
+              }}
+              className="grid h-10 grid-cols-4 gap-0 divide-x overflow-hidden rounded-md border border-input"
             >
-              <ToggleGroupItem value="bottom_left" aria-label="Bottom left">
-                <SquareArrowDownLeft />
-              </ToggleGroupItem>
-              <ToggleGroupItem value="bottom_right" aria-label="Bottom right">
-                <SquareArrowDownRight />
-              </ToggleGroupItem>
-              <ToggleGroupItem value="top_left" aria-label="Top left">
-                <SquareArrowUpLeft />
-              </ToggleGroupItem>
-              <ToggleGroupItem value="top_right" aria-label="Top right">
-                <SquareArrowUpRight />
-              </ToggleGroupItem>
+              {placements.map(({ value, label, Icon }) => (
+                <ToggleGroupItem
+                  key={value}
+                  value={value}
+                  aria-label={label}
+                  className="h-full cursor-pointer rounded-none text-muted-foreground data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+                >
+                  <Icon className="size-4" />
+                </ToggleGroupItem>
+              ))}
             </ToggleGroup>
           </div>
           <div>
-            <Label htmlFor="color">Color:</Label>
-            <ColorPicker
-              colors={themeColors.map((c) => c.value)}
-              color={color}
-              setColor={(color) => setColor(color)}
-              className="block"
+            <Label htmlFor="color" className={labelClass}>
+              Color
+            </Label>
+            <div className="flex flex-wrap gap-2.5">
+              {themeColors.map((c) => (
+                <button
+                  key={c.value}
+                  type="button"
+                  title={c.name}
+                  aria-label={c.name}
+                  aria-pressed={color === c.value}
+                  onClick={() => setColor(c.value)}
+                  style={{ background: c.value }}
+                  className={cn(
+                    "size-6 cursor-pointer rounded-md",
+                    color === c.value &&
+                      "outline-2 outline-offset-2 outline-white",
+                  )}
+                />
+              ))}
+            </div>
+            <Input
+              id="color"
+              value={color}
+              onChange={(e) => setColor(e.currentTarget.value)}
+              className={cn(inputClass, "mt-3 h-9")}
             />
           </div>
-          <div className="flex flex-col gap-4 lg:flex-row">
-            <div>
-              <Label htmlFor="animal-image">Animal Image:</Label>
-              <ItemsSelect
-                id="animal-image"
-                value={animalImage}
-                onValueChange={(value) => {
-                  setAnimalImage(value);
-                  setUploadedImage(null);
-                }}
-                items={animalImages}
-                placeholder="Select an animal"
-                label="Animal"
-              />
-            </div>
-            <div className="w-full">
-              <Label htmlFor="upload-image">Custom Image:</Label>
-              <Input
-                type="file"
-                id="upload-image"
-                accept="image/png"
-                onChange={handleImageUpload}
-              />
-            </div>
-          </div>
-          <div className="pt-4">
-            <Button
-              onClick={handleSave}
-              disabled={!title || isLoading}
-              className="w-full"
-            >
-              {isLoading ? "Processing..." : "Save Cover"}
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-8 flex w-full items-start justify-center md:mt-0 md:w-1/2">
-        <div
-          style={{
-            width: "100%",
-            maxWidth: "500px",
-            position: "relative",
-            border: "1px solid #ccc",
-          }}
-        >
-          <BookCover
-            topText={topText}
-            title={title}
-            subtitle={subtitle}
-            author={author}
-            color={color}
-            animalImage={animalImage}
-            uploadedImage={uploadedImage}
-            subtitlePlacement={subtitlePlacement}
-            isGeneratingImage={isGeneratingImage}
-          />
-        </div>
-      </div>
+          <OrlyFooter />
+        </aside>
+      </main>
     </div>
   );
 };
