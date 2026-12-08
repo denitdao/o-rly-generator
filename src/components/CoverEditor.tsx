@@ -150,6 +150,9 @@ const CoverEditor = () => {
             width: COVER_WIDTH,
             height: COVER_HEIGHT,
             scale: 2,
+            // Skip images outside the cover: Safari never loads the lazy rail thumbnails in the clone, which hangs the export.
+            ignoreElements: (el) =>
+              el instanceof HTMLImageElement && !element.contains(el),
             // Export at full size even when the cover is scaled down on a phone.
             onclone: (doc) => {
               const scaler = doc.getElementById("cover-scaler");
