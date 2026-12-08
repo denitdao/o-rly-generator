@@ -154,8 +154,6 @@ const CoverEditor = () => {
             onclone: (doc) => {
               const scaler = doc.getElementById("cover-scaler");
               if (scaler) scaler.style.transform = "none";
-              if (scaler?.parentElement)
-                scaler.parentElement.style.overflow = "visible";
             },
           }),
         )
@@ -199,12 +197,13 @@ const CoverEditor = () => {
             make
           </span>
         </span>
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-4 sm:gap-5">
           <a
             href="https://orlybooks.com"
-            className="hidden items-center gap-1 font-mono text-sm text-muted-foreground transition-colors hover:text-foreground sm:flex"
+            className="flex items-center gap-1 font-mono text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
-            Browse covers
+            <span className="hidden sm:inline">Browse covers</span>
+            <span className="sm:hidden">Covers</span>
             <ArrowUpRight className="size-4" />
           </a>
           <Button
@@ -231,7 +230,7 @@ const CoverEditor = () => {
           className="order-2 border-b lg:order-1 lg:border-r lg:border-b-0"
         />
 
-        <div className="order-1 flex justify-center overflow-hidden p-4 lg:order-2 lg:items-center lg:overflow-auto">
+        <div className="order-1 flex justify-center overflow-hidden p-4 lg:order-2 lg:items-center-safe lg:overflow-auto">
           <div
             ref={canvasRef}
             className="aspect-[5/7] w-[min(500px,100%)] shrink-0 overflow-hidden"

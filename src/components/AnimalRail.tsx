@@ -40,7 +40,7 @@ const AnimalRail = ({
       title="Upload PNG"
       className={cn(
         tile,
-        "cursor-pointer border border-dashed border-input text-muted-foreground hover:text-foreground",
+        "cursor-pointer border border-dashed border-input text-muted-foreground focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-white hover:text-foreground",
         uploadedImage && "border-none bg-white " + selectedTile,
       )}
     >

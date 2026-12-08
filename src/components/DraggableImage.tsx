@@ -62,6 +62,8 @@ const DraggableImage = ({
     <Draggable
       nodeRef={nodeRef as React.RefObject<HTMLElement>}
       bounds="parent"
+      // Resize handles resize only; without this a handle press also drags the image.
+      cancel=".resize-handles"
       scale={scale}
       defaultPosition={defaultPosition}
       defaultClassName="cursor-grab"
@@ -82,6 +84,7 @@ const DraggableImage = ({
           maxWidth={maxDimension}
           maxHeight={maxDimension}
           lockAspectRatio={true}
+          handleWrapperClass="resize-handles"
           scale={scale}
           className={cn(
             "relative border border-transparent",
