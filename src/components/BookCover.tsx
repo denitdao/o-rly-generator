@@ -25,6 +25,8 @@ export interface BookCoverProps {
   uploadedImage: string | null;
   subtitlePlacement: "top_left" | "top_right" | "bottom_left" | "bottom_right";
   isGeneratingImage: boolean;
+  /** Visual scale of the cover on screen, so dragging and resizing track the pointer. */
+  scale: number;
 }
 
 const BookCover = ({
@@ -37,6 +39,7 @@ const BookCover = ({
   uploadedImage,
   subtitlePlacement,
   isGeneratingImage,
+  scale,
 }: BookCoverProps) => {
   // State to hold adjusted title, font size, and title block height
   const [adjustedTitle, setAdjustedTitle] = useState<string>(title);
@@ -105,6 +108,7 @@ const BookCover = ({
         width: "500px",
         height: "700px",
         backgroundColor: "#fff",
+        color: "#000",
       }}
     >
       {/* Hidden canvas for text measurement */}
@@ -148,6 +152,7 @@ const BookCover = ({
           maxDimension={500}
           style={{ position: "absolute", zIndex: 1 }}
           isGeneratingImage={isGeneratingImage}
+          scale={scale}
         />
       )}
 
