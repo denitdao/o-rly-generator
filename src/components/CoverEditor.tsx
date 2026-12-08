@@ -42,7 +42,7 @@ const CoverEditor = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
 
-  // Phones are narrower than the 500px cover: scale it to fit the canvas box, which CSS already sizes.
+  // The cover is 500x700; scale it to fit the canvas box, which CSS sizes to the pane (width on phones, width and height on desktop).
   const canvasRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   useEffect(() => {
@@ -230,10 +230,10 @@ const CoverEditor = () => {
           className="order-2 border-b lg:order-1 lg:border-r lg:border-b-0"
         />
 
-        <div className="order-1 flex justify-center overflow-hidden p-4 lg:order-2 lg:items-center-safe lg:overflow-auto">
+        <div className="order-1 flex justify-center overflow-hidden p-4 lg:[container-type:size] lg:order-2 lg:items-center">
           <div
             ref={canvasRef}
-            className="aspect-[5/7] w-[min(500px,100%)] shrink-0 overflow-hidden"
+            className="aspect-[5/7] w-[min(500px,100%)] shrink-0 overflow-hidden lg:w-[min(500px,100cqw,100cqh*5/7)]"
           >
             <div
               id="cover-scaler"
