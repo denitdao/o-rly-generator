@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import BookCover from "./BookCover";
 import { Label } from "~/components/ui/label";
 import { Input } from "~/components/ui/input";
@@ -29,6 +29,17 @@ const CoverEditor = () => {
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
+
+  // Fetch the export library once idle, so Save clones the cover right away instead of after a network wait.
+  useEffect(() => {
+    const load = () => void import("html2canvas");
+    if (typeof requestIdleCallback !== "function") {
+      const id = window.setTimeout(load, 3000);
+      return () => window.clearTimeout(id);
+    }
+    const id = requestIdleCallback(load, { timeout: 5000 });
+    return () => cancelIdleCallback(id);
+  }, []);
 
   // List of animal images
   const animalImages = [
