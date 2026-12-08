@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import BookCover from "./BookCover";
-import html2canvas from "html2canvas";
 import { Label } from "~/components/ui/label";
 import { Input } from "~/components/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
@@ -14,6 +13,9 @@ import ItemsSelect from "~/components/ItemsSelect";
 import { Button } from "~/components/ui/button";
 import ColorPicker from "~/components/ColorPicker";
 
+/** Animal shown on first load; index.tsx preloads it because it is the LCP image. */
+export const DEFAULT_ANIMAL_IMAGE = "69.webp";
+
 const CoverEditor = () => {
   // State variables
   const [topText, setTopText] = useState<string>(
@@ -26,44 +28,44 @@ const CoverEditor = () => {
     "top_left" | "top_right" | "bottom_left" | "bottom_right"
   >("bottom_right");
   const [color, setColor] = useState<string>("#0a79b5");
-  const [animalImage, setAnimalImage] = useState<string>("69.png");
+  const [animalImage, setAnimalImage] = useState<string>(DEFAULT_ANIMAL_IMAGE);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
 
   // List of animal images
   const animalImages = [
-    { label: "Bear", value: "1.png" },
-    { label: "Cat", value: "2.png" },
-    { label: "Wolf", value: "3.png" },
-    { label: "Cow", value: "4.png" },
-    { label: "Horse", value: "5.png" },
-    { label: "Deer", value: "6.png" },
-    { label: "Monkey", value: "7.png" },
-    { label: "Wombat", value: "8.png" },
-    { label: "Platypus", value: "9.png" },
-    { label: "Bat", value: "10.png" },
-    { label: "Crested Pelican", value: "11.png" },
-    { label: "Shoebill", value: "12.png" },
-    { label: "Charadrius", value: "13.png" },
-    { label: "Corvus", value: "14.png" },
-    { label: "Ostrich", value: "15.png" },
-    { label: "Chameleon", value: "16.png" },
-    { label: "Frog", value: "17.png" },
-    { label: "Axolotl", value: "18.png" },
-    { label: "Leopard Gecko", value: "19.png" },
-    { label: "Rattle Snake", value: "20.png" },
-    { label: "Sly Silurus", value: "21.png" },
-    { label: "Strange Fish", value: "22.png" },
-    { label: "Dory", value: "23.png" },
-    { label: "Butterfly", value: "26.png" },
-    { label: "Death Head Moth", value: "27.png" },
+    { label: "Bear", value: "1.webp" },
+    { label: "Cat", value: "2.webp" },
+    { label: "Wolf", value: "3.webp" },
+    { label: "Cow", value: "4.webp" },
+    { label: "Horse", value: "5.webp" },
+    { label: "Deer", value: "6.webp" },
+    { label: "Monkey", value: "7.webp" },
+    { label: "Wombat", value: "8.webp" },
+    { label: "Platypus", value: "9.webp" },
+    { label: "Bat", value: "10.webp" },
+    { label: "Crested Pelican", value: "11.webp" },
+    { label: "Shoebill", value: "12.webp" },
+    { label: "Charadrius", value: "13.webp" },
+    { label: "Corvus", value: "14.webp" },
+    { label: "Ostrich", value: "15.webp" },
+    { label: "Chameleon", value: "16.webp" },
+    { label: "Frog", value: "17.webp" },
+    { label: "Axolotl", value: "18.webp" },
+    { label: "Leopard Gecko", value: "19.webp" },
+    { label: "Rattle Snake", value: "20.webp" },
+    { label: "Sly Silurus", value: "21.webp" },
+    { label: "Strange Fish", value: "22.webp" },
+    { label: "Dory", value: "23.webp" },
+    { label: "Butterfly", value: "26.webp" },
+    { label: "Death Head Moth", value: "27.webp" },
 
-    { label: "Mushroom", value: "40.png" },
-    { label: "Orangutan", value: "41.png" },
-    { label: "Bornean Orangutan", value: "42.png" },
-    { label: "AI Something", value: "43.png" },
-    { label: "Goat", value: "69.png" },
+    { label: "Mushroom", value: "40.webp" },
+    { label: "Orangutan", value: "41.webp" },
+    { label: "Bornean Orangutan", value: "42.webp" },
+    { label: "AI Something", value: "43.webp" },
+    { label: "Goat", value: "69.webp" },
     // TODO: Add more animals here
   ];
 
@@ -110,11 +112,15 @@ const CoverEditor = () => {
     if (element) {
       setIsGeneratingImage(true);
       setIsLoading(true);
-      html2canvas(element, {
-        width: 500,
-        height: 700,
-        scale: 2,
-      })
+      // Loaded on demand: only needed when the user downloads a cover.
+      import("html2canvas")
+        .then(({ default: html2canvas }) =>
+          html2canvas(element, {
+            width: 500,
+            height: 700,
+            scale: 2,
+          }),
+        )
         .then((canvas) => {
           const link = document.createElement("a");
           link.download = "orly-book-cover.png";

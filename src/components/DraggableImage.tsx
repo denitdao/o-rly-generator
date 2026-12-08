@@ -21,10 +21,11 @@ const DraggableImage = ({
   style,
   isGeneratingImage,
 }: DraggableImageProps) => {
-  const [imageDimensions, setImageDimensions] = useState<{
-    width: number;
-    height: number;
-  } | null>(null);
+  // Start square (most animal images are) so the image is in the static HTML; the effect below fixes the aspect ratio.
+  const [imageDimensions, setImageDimensions] = useState({
+    width: baseDimension,
+    height: baseDimension,
+  });
 
   // Load the image to get its natural dimensions
   useEffect(() => {
@@ -52,10 +53,6 @@ const DraggableImage = ({
 
   // Initial position for the image
   const defaultPosition = { x: 80, y: 40 };
-
-  if (!imageDimensions) {
-    return null;
-  }
 
   return (
     <Draggable
@@ -87,6 +84,7 @@ const DraggableImage = ({
           width={imageDimensions.width}
           height={imageDimensions.height}
           draggable={false}
+          loading="eager"
           style={{
             width: "100%",
             height: "100%",

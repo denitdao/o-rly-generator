@@ -1,41 +1,42 @@
-import React, { type ReactNode, useEffect } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/router";
-import { PostHogProvider } from "posthog-js/react";
-import posthog from "posthog-js";
+import type { PostHog } from "posthog-js";
 import { env } from "~/env";
 
-// Initialize PostHog client
-if (typeof window !== "undefined") {
-  posthog.init(env.NEXT_PUBLIC_POSTHOG_KEY, {
-    api_host: "https://eu.i.posthog.com",
-  });
-}
+let client: Promise<PostHog> | undefined;
 
-interface PostHogAnalyticsProviderProps {
-  children: ReactNode;
-}
+// Loads and starts PostHog once; init captures the landing pageview.
+const loadPostHog = () =>
+  (client ??= import("posthog-js").then(({ default: posthog }) => {
+    posthog.init(env.NEXT_PUBLIC_POSTHOG_KEY, {
+      api_host: "https://eu.i.posthog.com",
+    });
+    return posthog;
+  }));
 
-const PostHogAnalyticsProvider: React.FC<PostHogAnalyticsProviderProps> = ({
-  children,
-}) => {
+/** Starts PostHog when the page is idle so it stays off the first render, and tracks route changes. */
+const PostHogAnalytics = () => {
   const router = useRouter();
 
   useEffect(() => {
-    // Function to handle route changes and track page views
-    const handleRouteChange = () => {
-      posthog.capture("$pageview");
-    };
+    const start = () => void loadPostHog();
+    const idle =
+      typeof requestIdleCallback === "function"
+        ? requestIdleCallback(start, { timeout: 4000 })
+        : window.setTimeout(start, 2000);
 
-    // Listen to route changes
-    router.events.on("routeChangeComplete", handleRouteChange);
-    // Cleanup listener on component unmount
+    const trackPageview = () =>
+      void loadPostHog().then((posthog) => posthog.capture("$pageview"));
+    router.events.on("routeChangeComplete", trackPageview);
+
     return () => {
-      router.events.off("routeChangeComplete", handleRouteChange);
+      if (typeof cancelIdleCallback === "function") cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+      router.events.off("routeChangeComplete", trackPageview);
     };
   }, [router.events]);
 
-  // Provide the PostHog client context to the rest of the application
-  return <PostHogProvider client={posthog}>{children}</PostHogProvider>;
+  return null;
 };
 
-export default PostHogAnalyticsProvider;
+export default PostHogAnalytics;

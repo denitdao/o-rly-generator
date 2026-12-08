@@ -28,6 +28,7 @@ export function GoogleAnalytics({ gaId, debug = false }: GAParams) {
       />
       <Script
         id="_next-ga"
+        strategy="lazyOnload"
         src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
       />
     </>
