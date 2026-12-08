@@ -32,7 +32,7 @@ const CoverEditor = () => {
 
   // Fetch the export library once idle, so Save clones the cover right away instead of after a network wait.
   useEffect(() => {
-    const load = () => void import("html2canvas");
+    const load = () => void import("html2canvas").catch(() => undefined); // Save retries and reports errors.
     if (typeof requestIdleCallback !== "function") {
       const id = window.setTimeout(load, 3000);
       return () => window.clearTimeout(id);
