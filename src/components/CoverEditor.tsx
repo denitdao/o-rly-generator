@@ -189,10 +189,7 @@ const CoverEditor = () => {
               onValueChange={(value) =>
                 setSubtitlePlacement(
                   value as
-                    | "top_left"
-                    | "top_right"
-                    | "bottom_left"
-                    | "bottom_right",
+                    "top_left" | "top_right" | "bottom_left" | "bottom_right",
                 )
               }
               className="justify-start"

@@ -1,9 +1,12 @@
 import Link from "next/link";
 
+// Read once per module load; the page is statically exported.
+const CURRENT_YEAR = new Date().getFullYear();
+
 const OrlyFooter = () => {
   return (
     <>
-      <footer className="mb-2 mt-auto w-full text-center font-mono text-gray-600">
+      <footer className="mt-auto mb-2 w-full text-center font-mono text-gray-600">
         <div>
           <p>
             Open source on{" "}
@@ -25,7 +28,7 @@ const OrlyFooter = () => {
             </Link>
           </p>
           <p className="mt-2">
-            © {new Date().getFullYear() + " Created by "}
+            © {CURRENT_YEAR + " Created by "}
             <Link
               href="https://x.com/DChurchyn"
               target="_blank"
