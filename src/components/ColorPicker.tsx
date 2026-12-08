@@ -34,7 +34,7 @@ export default function ColorPicker({
           <div className="flex w-full items-center gap-2">
             {color ? (
               <div
-                className="h-4 w-4 rounded !bg-cover !bg-center transition-all"
+                className="h-4 w-4 rounded bg-cover! bg-center! transition-all"
                 style={{ background: color }}
               ></div>
             ) : (
@@ -47,7 +47,7 @@ export default function ColorPicker({
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-64">
-        <div className="mb-4 mt-0 flex w-full flex-wrap gap-1">
+        <div className="mt-0 mb-4 flex w-full flex-wrap gap-1">
           {colors.map((s) => (
             <div
               key={s}

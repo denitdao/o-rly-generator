@@ -2,6 +2,7 @@
 const config = {
   plugins: ["prettier-plugin-tailwindcss"],
   trailingComma: "all",
+  tailwindStylesheet: "./src/styles/globals.css",
 };
 
 export default config;
