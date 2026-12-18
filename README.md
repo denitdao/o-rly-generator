@@ -6,6 +6,16 @@ Tools for generating O RLY? Book Covers
 
 > This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
 
+## Local development
+
+```sh
+bun install --frozen-lockfile
+bun run env:pull
+bun run dev
+```
+
+The command creates `.env` with a local analytics placeholder and leaves existing files alone. No cloud login is needed.
+
 ## Dependency updates
 
 Dependabot checks Bun, Python and GitHub Actions weekly. CI installs the frozen Bun lockfile,
