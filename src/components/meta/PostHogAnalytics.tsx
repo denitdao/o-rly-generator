@@ -1,14 +1,14 @@
 import { useEffect } from "react";
 import { useRouter } from "next/router";
 import type { PostHog } from "posthog-js";
-import { env } from "~/env";
+import { analyticsEnabled, postHogProjectToken } from "~/lib/analytics";
 
 let client: Promise<PostHog> | undefined;
 
 // Loads and starts PostHog once; init captures the landing pageview.
 const loadPostHog = () =>
   (client ??= import("posthog-js").then(({ default: posthog }) => {
-    posthog.init(env.NEXT_PUBLIC_POSTHOG_KEY, {
+    posthog.init(postHogProjectToken, {
       api_host: "https://eu.i.posthog.com",
     });
     return posthog;
@@ -19,6 +19,8 @@ const PostHogAnalytics = () => {
   const router = useRouter();
 
   useEffect(() => {
+    if (!analyticsEnabled) return;
+
     const start = () => void loadPostHog();
     const idle =
       typeof requestIdleCallback === "function"

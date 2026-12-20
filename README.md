@@ -10,11 +10,10 @@ Tools for generating O RLY? Book Covers
 
 ```sh
 bun install --frozen-lockfile
-bun run env:pull
 bun run dev
 ```
 
-The command creates `.env` with a local analytics placeholder and leaves existing files alone. No cloud login is needed.
+No environment file or cloud login is needed. PostHog and Google Analytics run only on https://make.orlybooks.com in production builds.
 
 ## Dependency updates
 
