@@ -7,6 +7,7 @@
     "node": "24.x"
   },
   "scripts": {
+    "env:pull": "node scripts/pull-env.ts",
     "build": "next build",
     "dev": "next dev",
     "lint": "oxlint",
