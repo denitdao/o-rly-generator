@@ -28,7 +28,7 @@
     "re-resizable": "^6.11.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-draggable": "^4.7.2",
+    "react-draggable": "^5.0.0",
     "tailwind-merge": "^3.7.3",
     "tailwindcss-animate": "^1.0.7"
   },
