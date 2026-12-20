@@ -26,8 +26,6 @@ jobs:
       - run: bun run lint
       - run: bun run typecheck
       - run: bun run build
-        env:
-          NEXT_PUBLIC_POSTHOG_KEY: ci
 
   python:
     runs-on: ubuntu-latest
